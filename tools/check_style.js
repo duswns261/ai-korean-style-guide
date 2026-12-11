@@ -56,6 +56,21 @@ function maskQuoted(line) {
 const REPEAT_MIN = 3;        // 몇 줄이 같은 말로 시작하면 알릴 것인가
 const HEAD_LEN = 6;          // 앞 몇 글자를 견줄 것인가
 
+// ── 3절 : 두루 쓰이는 낱말의 빈도 ──────────────────────
+// 금지어가 아니다. 맞게 쓰이는 데가 있다 (「그 자리에서 고친다」).
+// 다만 잦으면 구체어를 피하고 있다는 신호다. 그래서 막지 않고 알린다.
+const WATCH = ['자리', '부분', '내용', '것들', '사항'];
+const WATCH_PER_100 = 5;     // 100 줄에 몇 번을 넘으면 알릴 것인가
+
+// ── 3절 : 표의 줄은 혼자 읽혀야 한다 ──────────────────
+// 앞 줄을 읽어야 뜻이 통하는 말을 표 칸에 쓰지 않는다.
+const TABLE_DEP = [
+  // 첫 칸이 앞 줄을 가리키며 시작한다 - 「그중 담당」 처럼 뒤에 글이 더 붙어도 잡는다
+  /^\s*\|\s*(그\s?중|위와 같|상기|해당|동일)/,
+  // 어느 칸이든 값 대신 「같음」 하나만 적혀 있다
+  /\|\s*(같음|상동|위와 동일)\s*\|/,
+];
+
 // 검사하지 않는 줄 : 코드 울타리 안 · 표 구분선 · 링크만 있는 줄
 function scan(file) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
@@ -71,6 +86,18 @@ function scan(file) {
     //   - 표 한 줄에 「쓰지 않습니다 | 씁니다 | 까닭」 세 칸이 있는 꼴
     //   - ✘ / ✔ 로 좋은 예와 나쁜 예를 든 줄
     //   - 「…라고 적지 않는다」 처럼 금지를 말하는 줄
+    // 앞 줄에 기대는 표 칸도 건너뛰기 전에 먼저 본다
+    if (!/쓰지 않|✘|✔/.test(line)) {
+      for (const re of TABLE_DEP) {
+        const m = line.match(re);
+        if (!m) continue;
+        hits.push({
+          line: i + 1, word: m[1],
+          why: '표 칸이 앞 줄에 기댐', fix: '그 줄만 읽어도 뜻이 통하게 다시 적는다', text: line.trim(),
+        });
+      }
+    }
+
     // 표의 칸 값으로 쓰인 체크 기호는 건너뛰기 전에 먼저 본다
     TABLE_CHECK.lastIndex = 0;
     let t;
@@ -121,6 +148,20 @@ function scan(file) {
     else { flush(); run = [{ line: i + 1, head }]; }
   });
   flush();
+
+  // 3절 : 두루 쓰이는 낱말의 빈도. 막지 않고 알린다.
+  const body = lines.filter(l => !/^\s*```/.test(l));
+  const per100 = Math.max(1, body.length) / 100;
+  for (const w of WATCH) {
+    const n = (fs.readFileSync(file, 'utf8').match(new RegExp(w, 'g')) || []).length;
+    const rate = n / per100;
+    if (rate <= WATCH_PER_100) continue;
+    hits.push({
+      line: 0, word: w, why: '두루 쓰이는 낱말이 잦음 - ' + n + '회 (100줄에 ' + rate.toFixed(1) + '회)',
+      fix: '구체어로 바꿀 곳이 있는지 본다. 금지어는 아니다',
+      text: '문서 전체',
+    });
+  }
 
   return hits;
 }
