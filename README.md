@@ -10,7 +10,7 @@ AI 에게 문서를 맡기면 내용은 맞는데 **읽는 순간 사람이 쓴 
 [![규칙](https://img.shields.io/badge/규칙-쓰지_않는_표현_15개_·_기호_3종-333333)](AGENTS.md)
 [![검사기](https://img.shields.io/badge/검사기-Node.js_·_의존성_없음-339933?logo=nodedotjs&logoColor=white)](tools/check_style.js)
 [![자동 실행](https://img.shields.io/badge/자동_실행-Claude_Code_Hook-D97757)](tools/hook_check_style.js)
-[![OS](https://img.shields.io/badge/Windows_·_macOS_·_Linux-같이_돎-0078D4)](#os-를-가리지-않게-한-것)
+[![OS](https://img.shields.io/badge/Windows_·_macOS_·_Linux-같이_돎-0078D4)](#호환성)
 
 </div>
 
@@ -37,7 +37,7 @@ AI 는 틀린 문장을 쓰지 않습니다. 대신 이런 것을 씁니다.
 
 ---
 
-## 고치는 자리를 세 군데로 나눴습니다
+## 구조 : 규칙 · 지시 · 강제
 
 AI 에게 "자연스럽게 써 달라" 고 말하는 것으로는 되지 않았습니다. 세션마다 다르게 해석하고,
 대화가 길어지면 잊습니다. **지시 · 규칙 · 강제를 따로 두었습니다.**
@@ -53,7 +53,7 @@ AI 에게 "자연스럽게 써 달라" 고 말하는 것으로는 되지 않았�
 
 ---
 
-## 무엇이 들어 있나
+## 저장소 구성
 
 ```
 ai-korean-style-guide/
@@ -171,19 +171,19 @@ node tools/check_style.js <파일 또는 폴더>
 
 ---
 
-## 쓰는 법
+## 사용법
 
 **Windows · macOS · Linux 에서 같이 돕니다.** 필요한 것은 Node.js 하나뿐이고,
 경로는 저장소를 둔 자리에서 구하므로 PC 마다 다른 곳에 두어도 맞습니다.
 
-### 1. 가져옵니다
+### 1. 설치
 
 ```bash
 git clone https://github.com/duswns261/ai-korean-style-guide.git
 cd ai-korean-style-guide
 ```
 
-### 2. 걸어 둡니다
+### 2. Claude Code 에 등록
 
 ```bash
 node tools/install.js
@@ -194,16 +194,16 @@ node tools/install.js
 
 | 명령 | 하는 일 |
 |---|---|
-| `node tools/install.js` | 걸기. 이미 걸려 있으면 경로만 맞춥니다 |
-| `node tools/install.js --check` | 지금 어떻게 걸려 있나 보기 |
-| `node tools/install.js --remove` | 떼기 |
+| `node tools/install.js` | 등록. 이미 등록돼 있으면 경로만 맞춥니다 |
+| `node tools/install.js --check` | 현재 등록 상태 확인 |
+| `node tools/install.js --remove` | 해제 |
 
 `.md` 파일을 쓰면 검사기가 돌고, 걸린 것이 있으면 그 자리에서 세션에게 보입니다.
 **글을 막지는 않습니다.** 알리기만 합니다.
 
-돌고 있는 세션에 바로 걸려면 `/hooks` 를 한 번 열면 됩니다.
+이미 돌고 있는 세션에 적용하려면 `/hooks` 를 한 번 엽니다. 새 세션은 저절로 적용됩니다.
 
-### 3. 세션이 규칙을 읽게 합니다
+### 3. 세션에 규칙 읽히기
 
 Hook 은 검사만 합니다. **규칙 본문을 읽히려면** `~/.claude/CLAUDE.md` 에 한 절을 넣습니다.
 모든 세션이 시작할 때 읽습니다.
@@ -217,7 +217,7 @@ Hook 은 검사만 합니다. **규칙 본문을 읽히려면** `~/.claude/CLAUD
 
 `node tools/install.js` 가 끝나며 이 PC 의 실제 경로를 넣은 문안을 찍어 줍니다.
 
-### 손으로 설정할 때
+### 수동 설정
 
 설치 도구를 쓰지 않으려면 `~/.claude/settings.json` 에 직접 적습니다.
 
@@ -244,7 +244,7 @@ Hook 은 검사만 합니다. **규칙 본문을 읽히려면** `~/.claude/CLAUD
 Windows 에서는 경로만 `"D:/path/to/ai-korean-style-guide/tools/hook_check_style.js"` 꼴로 바꿉니다.
 **정슬래시(`/`)로 적습니다.** JSON 에서 역슬래시는 탈출 문자입니다.
 
-### OS 를 가리지 않게 한 것
+### 호환성
 
 | 자리 | 어떻게 |
 |---|---|
@@ -257,7 +257,7 @@ Windows 에서는 경로만 `"D:/path/to/ai-korean-style-guide/tools/hook_check_
 그때는 설정의 `command` 를 `/Users/me/.nvm/versions/node/v22.x.x/bin/node "..."` 처럼
 node 의 전체 경로로 적습니다 (`which node` 로 확인합니다).
 
-## 바탕으로 삼은 표준
+## 참고 표준
 
 | 표준 | 가져온 것 |
 |---|---|
@@ -272,7 +272,7 @@ node 의 전체 경로로 적습니다 (`which node` 로 확인합니다).
 
 ---
 
-## 알아 둘 것
+## 한계
 
 **검사기를 통과해도 좋은 글이라고 할 수 없습니다.** 문맥이 필요한 어색함은 사람이 봐야 합니다.
 검사기는 되풀이되는 실수를 걸러내는 그물이고, 판단을 대신하지 않습니다.

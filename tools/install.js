@@ -1,14 +1,14 @@
 // 이 저장소를 Claude Code 에 걸어 둔다. Windows · macOS · Linux 에서 같이 돈다.
 //
-//   node tools/install.js            걸기
-//   node tools/install.js --remove   떼기
-//   node tools/install.js --check    지금 어떻게 걸려 있나 보기
+//   node tools/install.js            등록
+//   node tools/install.js --remove   해제
+//   node tools/install.js --check    현재 등록 상태 확인
 //
 // 하는 일은 하나다. ~/.claude/settings.json 의 PostToolUse hook 에
 // 이 저장소의 hook_check_style.js 를 절대 경로로 적는다. 경로는 저장소 위치에서 구하므로
 // PC 마다 다른 자리에 두어도 맞는다.
 //
-// 돌아오는 값 : 0 = 되었음 · 1 = 되지 않음
+// 돌아오는 값 : 0 = 성공 · 1 = 실패
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -55,13 +55,13 @@ if (mode === '--check') {
   console.log('  규칙 파일   ' + RULES);
   console.log('');
   if (mine) {
-    console.log('  걸려 있습니다.');
+    console.log('  등록돼 있습니다.');
     for (const h of list[at].hooks) console.log('    ' + h.command);
   } else if (at >= 0) {
-    console.log('  같은 matcher 에 다른 훅이 걸려 있습니다. --install 하면 그 옆에 더합니다.');
+    console.log('  같은 matcher 에 다른 훅이 있습니다. --install 하면 그 옆에 더합니다.');
     for (const h of list[at].hooks) console.log('    ' + h.command);
   } else {
-    console.log('  걸려 있지 않습니다. node tools/install.js 로 겁니다.');
+    console.log('  등록돼 있지 않습니다. node tools/install.js 로 등록합니다.');
   }
   process.exit(0);
 }
@@ -76,20 +76,20 @@ if (fs.existsSync(SETTINGS)) {
   }
 }
 
-// ── 떼기 ──
+// ── 해제 ──
 if (mode === '--remove') {
-  if (!mine) { console.log('  걸려 있지 않습니다. 할 일이 없습니다.'); process.exit(0); }
+  if (!mine) { console.log('  등록돼 있지 않습니다. 할 일이 없습니다.'); process.exit(0); }
   list[at].hooks = list[at].hooks.filter(
     h => !(typeof h.command === 'string' && h.command.includes('hook_check_style')));
   if (!list[at].hooks.length) list.splice(at, 1);
   if (!list.length) delete settings.hooks.PostToolUse;
   if (settings.hooks && !Object.keys(settings.hooks).length) delete settings.hooks;
   fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2) + '\n');
-  console.log('  떼었습니다.');
+  console.log('  해제했습니다.');
   process.exit(0);
 }
 
-// ── 걸기 ──
+// ── 등록 ──
 const entry = { type: 'command', command, timeout: 20, statusMessage: '문체 검사' };
 settings.hooks = settings.hooks || {};
 settings.hooks.PostToolUse = settings.hooks.PostToolUse || [];
@@ -98,13 +98,13 @@ const i = post.findIndex(h => h.matcher === MATCHER);
 
 if (i < 0) {
   post.push({ matcher: MATCHER, hooks: [entry] });
-  console.log('  새로 걸었습니다.');
+  console.log('  등록했습니다.');
 } else {
   post[i].hooks = post[i].hooks || [];
   const j = post[i].hooks.findIndex(
     h => typeof h.command === 'string' && h.command.includes('hook_check_style'));
   if (j >= 0) { post[i].hooks[j] = entry; console.log('  경로를 이 저장소 자리로 맞췄습니다.'); }
-  else { post[i].hooks.push(entry); console.log('  이미 있던 훅 옆에 더했습니다.'); }
+  else { post[i].hooks.push(entry); console.log('  이미 있던 훅 옆에 등록했습니다.'); }
 }
 
 fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2) + '\n');
@@ -114,7 +114,7 @@ console.log('  설정   ' + SETTINGS);
 console.log('  명령   ' + command);
 console.log('');
 console.log('  이제 .md 파일을 쓰면 문체 검사기가 저절로 돕니다.');
-console.log('  돌고 있는 세션에 바로 걸려면 /hooks 를 한 번 열어 주십시오.');
+console.log('  이미 돌고 있는 세션에 적용하려면 /hooks 를 한 번 열어 주십시오.');
 console.log('');
 console.log('  규칙을 세션이 읽게 하려면 ' + path.join(CONFIG_DIR, 'CLAUDE.md') + ' 에 아래를 넣습니다.');
 console.log('');
