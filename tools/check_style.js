@@ -1,11 +1,11 @@
-// 문체 검사기. D:\FA_TEAM\문서작성규칙\AGENTS.md 2절 목록과 반복 패턴을 기계적으로 확인한다.
+// 문체 검사기. 같은 저장소의 AGENTS.md 2·3·4절을 기계적으로 확인한다.
 //
 //   node check_style.js <파일 또는 폴더> [...]
 //   node check_style.js --help
 //
 // 돌아오는 값 : 0 = 걸린 것 없음 · 1 = 걸린 것 있음 · 2 = 검사를 하지 못함
 //
-// ⚠ 이 도구가 통과했다고 글이 좋은 것은 아니다. 문맥이 필요한 어색함은 사람이 봐야 한다.
+// 주의 : 이 도구를 통과해도 좋은 글이라고 할 수 없다. 문맥이 필요한 자리는 사람이 봐야 한다.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +43,15 @@ const SYMBOLS = [
 // 표의 칸 값으로 쓰인 체크 기호만 잡는다 (예시 대조는 그대로 둔다)
 const TABLE_CHECK = /\|\s*[✔✘✓✗❌⭕]\s*\|/g;
 
+// 낱말을 "쓴 것" 과 "가리킨 것" 을 구분한다.
+//   `앞엣것` 처럼 백틱 안에 있거나 [기술문서 쉽게 쓰기](url) 처럼 링크 글자에 있으면
+//   그 낱말을 쓴 것이 아니라 이름으로 가리킨 것이다. 글자 수를 지켜 공백으로 바꾼다.
+function maskQuoted(line) {
+  return line
+    .replace(/`[^`]*`/g, m => ' '.repeat(m.length))
+    .replace(/\[[^\]]*\]\([^)]*\)/g, m => ' '.repeat(m.length));
+}
+
 // ── 3절 : 같은 표현으로 문장을 잇따라 시작하지 않는다 ──
 const REPEAT_MIN = 3;        // 몇 줄이 같은 말로 시작하면 알릴 것인가
 const HEAD_LEN = 6;          // 앞 몇 글자를 견줄 것인가
@@ -77,10 +86,11 @@ function scan(file) {
     if (/^\s*\|/.test(line) && (line.match(/\|/g) || []).length >= 3) return;
     if (/쓰지 않|적지 않|금지|대신 씁니다|고칩니다/.test(line)) return;
 
+    const masked = maskQuoted(line);
     for (const [re, why, fix] of BANNED.concat(SYMBOLS)) {
       re.lastIndex = 0;
       let m;
-      while ((m = re.exec(line)) !== null) {
+      while ((m = re.exec(masked)) !== null) {
         hits.push({ line: i + 1, word: m[0], why, fix, text: line.trim() });
         if (!re.global) break;
       }
@@ -101,6 +111,8 @@ function scan(file) {
   };
   lines.forEach((line, i) => {
     if (/^\s*```/.test(line)) { inFence = !inFence; flush(); return; }
+    // 표는 칸이 나란히 놓이는 것이 당연하다. 반복으로 보지 않는다.
+    if (/^\s*\|/.test(line) && (line.match(/\|/g) || []).length >= 3) { flush(); return; }
     const t = line.replace(/^[\s\-*>|#]+/, '').replace(/\*\*/g, '').trim();
     if (inFence || t.length < HEAD_LEN + 2) { flush(); return; }
     const head = t.slice(0, HEAD_LEN);
@@ -126,7 +138,7 @@ function collect(target) {
 
 const args = process.argv.slice(2);
 if (!args.length || args[0] === '--help') {
-  console.log('문체 검사기 - D:\\FA_TEAM\\문서작성규칙\\AGENTS.md 2·3절을 확인합니다.');
+  console.log('문체 검사기 - ' + path.join(__dirname, '..', 'AGENTS.md') + ' 의 2·3·4절을 확인합니다.');
   console.log('');
   console.log('  node check_style.js <파일.md 또는 폴더> [...]');
   console.log('');

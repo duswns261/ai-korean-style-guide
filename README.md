@@ -32,11 +32,13 @@ AI 에게 문서를 맡기면 문체가 일정하지 않습니다. 작성자가 
 ## 무엇이 들어 있나
 
 ```
-문서작성규칙/
+korean-doc-style/
 ├─ AGENTS.md                      규칙 본문 (1~6절)
 ├─ tools/
 │  ├─ check_style.js              검사기. 손으로 돌린다
-│  └─ hook_check_style.js         .md 를 쓰면 저절로 도는 wrapper
+│  ├─ hook_check_style.js         .md 를 쓰면 저절로 도는 wrapper
+│  └─ install.js                 Claude Code 에 걸어 주는 설치 도구 (OS 무관)
+├─ .gitattributes                줄끝을 LF 로 고정
 └─ 검토_문체_표준화_20261211.md     조사 경위와 출처
 ```
 
@@ -147,15 +149,40 @@ node tools/check_style.js <파일 또는 폴더>
 
 ## 쓰는 법
 
+**Windows · macOS · Linux 에서 같이 돕니다.** 필요한 것은 Node.js 하나뿐이고,
+경로는 저장소를 둔 자리에서 구하므로 PC 마다 다른 곳에 두어도 맞습니다.
+
 ### 1. 가져옵니다
 
 ```bash
 git clone https://github.com/duswns261/korean-doc-style.git
+cd korean-doc-style
 ```
 
-### 2. 세션이 읽게 합니다
+### 2. 걸어 둡니다
 
-`~/.claude/CLAUDE.md` 에 한 절을 넣습니다. 그러면 모든 세션이 시작할 때 읽습니다.
+```bash
+node tools/install.js
+```
+
+`~/.claude/settings.json` 의 `PostToolUse` hook 에 이 저장소의 경로를 적습니다.
+고치기 전에 복사본을 두고, 다른 설정은 건드리지 않습니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `node tools/install.js` | 걸기. 이미 걸려 있으면 경로만 맞춥니다 |
+| `node tools/install.js --check` | 지금 어떻게 걸려 있나 보기 |
+| `node tools/install.js --remove` | 떼기 |
+
+`.md` 파일을 쓰면 검사기가 돌고, 걸린 것이 있으면 그 자리에서 세션에게 보입니다.
+**글을 막지는 않습니다.** 알리기만 합니다.
+
+돌고 있는 세션에 바로 걸려면 `/hooks` 를 한 번 열면 됩니다.
+
+### 3. 세션이 규칙을 읽게 합니다
+
+Hook 은 검사만 합니다. **규칙 본문을 읽히려면** `~/.claude/CLAUDE.md` 에 한 절을 넣습니다.
+모든 세션이 시작할 때 읽습니다.
 
 ```markdown
 ## 문서를 쓰기 전에 문체 규칙을 읽는다
@@ -164,10 +191,11 @@ git clone https://github.com/duswns261/korean-doc-style.git
 답변의 문체도 같다. 대화에도 걸린다.
 ```
 
-### 3. 저절로 돌게 합니다
+`node tools/install.js` 가 끝나며 이 PC 의 실제 경로를 넣은 문안을 찍어 줍니다.
 
-`CLAUDE.md` 의 지시는 세션이 잊을 수 있습니다. **Hook 은 잊지 않습니다.**
-`~/.claude/settings.json` 에 넣습니다.
+### 손으로 설정할 때
+
+설치 도구를 쓰지 않으려면 `~/.claude/settings.json` 에 직접 적습니다.
 
 ```json
 {
@@ -178,7 +206,7 @@ git clone https://github.com/duswns261/korean-doc-style.git
         "hooks": [
           {
             "type": "command",
-            "command": "node \"<클론한 경로>/tools/hook_check_style.js\"",
+            "command": "node \"/Users/me/korean-doc-style/tools/hook_check_style.js\"",
             "timeout": 20,
             "statusMessage": "문체 검사"
           }
@@ -189,12 +217,21 @@ git clone https://github.com/duswns261/korean-doc-style.git
 }
 ```
 
-`.md` 파일을 쓰면 검사기가 돌고, 걸린 것이 있으면 그 자리에서 세션에게 보입니다.
-**글을 막지는 않습니다.** 알리기만 합니다.
+Windows 에서는 경로만 `"D:/path/to/korean-doc-style/tools/hook_check_style.js"` 꼴로 바꿉니다.
+**정슬래시(`/`)로 적습니다.** JSON 에서 역슬래시는 탈출 문자입니다.
 
-`jq` 를 쓰지 않습니다. Windows 에 없는 경우가 있어 node 가 stdin 을 직접 읽습니다.
+### OS 를 가리지 않게 한 것
 
----
+| 자리 | 어떻게 |
+|---|---|
+| 경로 | `__dirname` 과 `path.join` 으로 구합니다. 하드코딩이 없습니다 |
+| node 실행 | `process.execPath` 를 씁니다. `node` 가 PATH 에 없어도 됩니다 |
+| `jq` | 쓰지 않습니다. node 가 stdin 을 직접 읽습니다 |
+| 줄끝 | `.gitattributes` 로 LF 에 고정합니다 |
+
+**nvm 으로 node 를 깔았다면** hook 의 PATH 에 `node` 가 없을 수 있습니다.
+그때는 설정의 `command` 를 `/Users/me/.nvm/versions/node/v22.x.x/bin/node "..."` 처럼
+node 의 전체 경로로 적습니다 (`which node` 로 확인합니다).
 
 ## 바탕으로 삼은 표준
 

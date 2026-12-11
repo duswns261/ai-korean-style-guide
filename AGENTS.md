@@ -133,16 +133,28 @@ AI 가 쓴 글에서 가장 먼저 드러나는 자리입니다. 셋만 금지�
 
 ## 5. 검사
 
-`tools\check_style.js` 로 2절 목록 · 4절 기호 · 반복 패턴을 기계적으로 확인합니다.
+`tools/check_style.js` 로 2절 목록 · 4절 기호 · 반복 패턴을 기계적으로 확인합니다.
 
 ```
-node tools\check_style.js <파일 또는 폴더>
+node tools/check_style.js <파일 또는 폴더>
 돌아오는 값  0 걸린 것 없음 · 1 걸린 것 있음 · 2 검사를 하지 못함
 ```
 
-**`.md` 파일을 쓰면 저절로 돕니다.** `tools\hook_check_style.js` 를 Claude Code 의
-PostToolUse hook 으로 걸어 두었습니다 (`~/.claude/settings.json`). 세션이 잊어도 걸립니다.
+**`.md` 파일을 쓰면 저절로 돕니다.** `tools/hook_check_style.js` 를 Claude Code 의
+PostToolUse hook 으로 걸어 두었습니다. 세션이 잊어도 걸립니다.
 글을 막지는 않고 걸린 것만 알립니다.
+
+```
+node tools/install.js            걸기 (이 PC 의 경로로 맞춥니다)
+node tools/install.js --check    지금 어떻게 걸려 있나
+node tools/install.js --remove   떼기
+```
+
+**Windows · macOS · Linux 에서 같이 돕니다.** 경로를 저장소 자리에서 구하고,
+`jq` 를 쓰지 않고 node 가 stdin 을 직접 읽습니다. PC 마다 다른 곳에 두어도 맞습니다.
+
+백틱 안(`` `앞엣것` ``)이나 링크 글자에 있는 낱말은 **쓴 것이 아니라 가리킨 것**이라
+검사하지 않습니다. 금지어를 예로 들어야 하는 자리가 있기 때문입니다.
 
 **검사기에 걸리지 않는 어색함이 있습니다.** 문맥이 필요한 자리는 사람이 봐야 합니다.
 검사기를 통과해도 좋은 글이라고 할 수 없습니다.
@@ -157,8 +169,10 @@ PostToolUse hook 으로 걸어 두었습니다 (`~/.claude/settings.json`). 세�
 프로젝트    각 폴더의 AGENTS.md · CLAUDE.md
 ```
 
+위 경로는 작성자의 Windows PC 자리입니다. 다른 PC 에서는 각자의 자리로 읽습니다.
+
 **용어와 표기는 그쪽 파일이 주인입니다.** 여기에 다시 적지 않습니다.
-이 파일은 **문체**만 다룹니다.
+이 파일은 **문체와 기호**만 다룹니다.
 
 ### 대화에도 적용합니다
 
