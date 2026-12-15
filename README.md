@@ -22,7 +22,7 @@ AI 에게 문서를 맡기면 내용은 맞는데 **읽는 순간 사람이 쓴 
 
 AI 는 틀린 문장을 쓰지 않습니다. 대신 이런 것을 씁니다.
 
-| AI 가 쓴 글 | 무엇이 티인가 |
+| AI 가 쓴 글 | 드러나는 이유 |
 |---|---|
 | `가르는 기준은 ~ 인가 다` | 쓰이지 않는 구어체를 문어에 섞음 |
 | `앞엣것은 납품물이고, 뒤엣것은 기록이다` | 사람은 그냥 이름을 다시 적음 |
@@ -132,7 +132,7 @@ ai-korean-style-guide/
 | 온도 | ✔   |
 ```
 
-중요한 것을 알릴 때도 기호 대신 낱말을 앞에 둡니다. AsciiDoc 의 `NOTE` · `WARNING` 과 같은 방식입니다.
+중요한 것을 알릴 때도 기호 대신 단어을 앞에 둡니다. AsciiDoc 의 `NOTE` · `WARNING` 과 같은 방식입니다.
 
 ```
 쓰지 않습니다   ⚠ 이 파일은 열려 있으면 쓸 수 없습니다
@@ -264,9 +264,9 @@ node 의 전체 경로로 적습니다 (`which node` 로 확인합니다).
 | [개조식](https://ko.wikipedia.org/wiki/개조식) (한국 공문서) | 문서 종류별 문체, 명사형 종결 |
 | [Google Developer Documentation Style Guide](https://developers.google.com/style) | 쓰지 않을 표현 목록, 소리 내어 읽기 |
 | [Microsoft Writing Style Guide](https://learn.microsoft.com/style-guide/welcome/) | 한 문장 한 가지, 능동태 |
-| [AsciiDoc Admonitions](https://docs.asciidoctor.org/asciidoc/latest/blocks/admonitions/) | 경고는 기호가 아니라 낱말로 |
+| [AsciiDoc Admonitions](https://docs.asciidoctor.org/asciidoc/latest/blocks/admonitions/) | 경고는 기호가 아니라 단어로 |
 | [Dynatrace](https://styleguide.dynatrace.com/docs/style/emoji) · [New Relic](https://docs.newrelic.com/docs/style-guide/ui-writing/emojis/) Style Guide | 이모지를 아이콘 대신 쓰지 않음 |
-| [한글 맞춤법 문장부호](https://www.korean.go.kr) (2015 개정) | 가운뎃점은 같은 계열의 낱말에만 |
+| [한글 맞춤법 문장부호](https://www.korean.go.kr) (2015 개정) | 가운뎃점은 같은 계열의 단어에만 |
 
 조사 경위는 [`검토_문체_표준화_20261211.md`](검토_문체_표준화_20261211.md) 에 남겨 두었습니다.
 
@@ -275,14 +275,14 @@ node 의 전체 경로로 적습니다 (`which node` 로 확인합니다).
 ## 한계
 
 **검사기를 통과해도 좋은 글이라고 할 수 없습니다.** 문맥이 필요한 어색함은 사람이 봐야 합니다.
-검사기는 되풀이되는 실수를 걸러내는 그물이고, 판단을 대신하지 않습니다.
+검사기는 반복되는 실수를 걸러내는 그물이고, 판단을 대신하지 않습니다.
 
 규칙은 **문체와 기호만** 다룹니다. 용어와 표기는 각 프로젝트의 규칙 파일이 주인입니다.
 
 ---
 
 <div align="center">
-<sub>2026-12-11 작성 · 되풀이되는 지적을 규칙으로 옮긴 결과입니다</sub>
+<sub>2026-12-11 작성 · 반복되는 지적을 규칙으로 옮긴 결과입니다</sub>
 </div>
 
 ---
