@@ -14,7 +14,10 @@ const path = require('path');
 // [정규식, 무엇이 문제인가, 어떻게 고치나]
 const BANNED = [
   [/앞엣것|뒤엣것|이엣것/g,            '문어에서 쓰지 않는 말',  '앞의 것 · 뒤의 것, 또는 이름을 다시 적는다'],
-  [/가른다|가르는|갈린다|갈라야/g,      '구어적',                '구분합니다 · 구분 기준 · 달라집니다'],
+  // '가린다' 는 '막는다' 로 먼저 읽혀 뜻이 어긋난다 (2026-12-15 작성자 지적)
+  [/가른다|가르는|갈린다|갈라야|가린다|가립니다|가려야|가려집니다|가려야겠/g,
+                                       '구어적. 「가린다」 는 「막는다」 로 읽힌다',
+                                       '구분합니다 · 판별합니다 · 확인합니다 · 달라집니다'],
   [/뭉개지|뭉개 |샌다|곪는|훑는다/g,    '비유라 뜻이 흐려짐',     '그 현상을 그대로 적는다'],
   [/는가 다\b|는가다\b/g,              '비문',                  '~는지입니다, 또는 문장을 나눈다'],
   [/것이다\.|것입니다\./g,             '형식명사 과다',          '명사로 바꾸거나 문장을 줄인다'],
@@ -62,6 +65,35 @@ const HEAD_LEN = 6;          // 앞 몇 글자를 견줄 것인가
 const WATCH = ['자리', '부분', '내용', '것들', '사항'];
 const WATCH_PER_100 = 5;     // 100 줄에 몇 번을 넘으면 알릴 것인가
 
+// ── 3절 : 한자어를 고유어로 풀지 않는다 ────────────────
+// 2026-12-15 작성자 지적. 실무 문서가 쓰는 단어는 한자어다.
+// [정규식, 쓸 말]
+const NATIVE = [
+  [/까닭/g,            '이유'],
+  [/쓴 날/g,           '작성일'],
+  [/자리 확인/g,       '확인 근거 · 확인 범위'],
+  [/더 자세한 조사/g,  '상세 조사 · 추가 조사'],
+  [/낱말/g,            '단어'],
+  [/되풀이/g,          '반복'],
+  [/잣대/g,            '기준'],
+  [/짜임/g,            '구조'],
+];
+
+// 「몫」 과 「꼴」 은 한 글자라 다른 단어에 섞인다 (한몫 · 꼴찌 · 어떤 꼴로).
+// 홀로 쓰이거나 제목·파일 이름에 있을 때만 잡는다.
+const NATIVE_WORD = [
+  [/(^|[\s|·(])몫([\s|·)]|$)/g, '몫', '역할 · 담당'],
+  [/(^|[\s|·(])꼴([\s|·)]|$)/g, '꼴', '형식 · 형태'],
+];
+
+// ── 3절 : 표 머리글은 명사다 ───────────────────────────
+// 머리글은 구분선(|---|---|) 바로 윗줄이다. 그 줄에서만 본다 -
+// 본문의 물음 문장과 절 제목은 정상이다.
+const SEPARATOR = /^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|/;
+// 칸 하나가 물음 형태인지 본다
+const ASK_CELL = /^(무엇|어디|누가|언제|왜)/;
+const ASK_TAIL = /(나|까|는지|을지|은가|는가)$/;
+
 // ── 3절 : 표의 줄은 혼자 읽혀야 한다 ──────────────────
 // 앞 줄을 읽어야 뜻이 통하는 말을 표 칸에 쓰지 않는다.
 const TABLE_DEP = [
@@ -71,11 +103,42 @@ const TABLE_DEP = [
   /\|\s*(같음|상동|위와 동일)\s*\|/,
 ];
 
+// 표 머리글 행의 번호를 모은다. 구분선 바로 윗줄이 머리글이다.
+function headerRows(lines) {
+  const set = new Set();
+  let inFence = false;
+  lines.forEach((line, i) => {
+    if (/^\s*```/.test(line)) { inFence = !inFence; return; }
+    if (inFence) return;
+    if (!SEPARATOR.test(line)) return;
+    const prev = lines[i - 1];
+    if (prev && /\|/.test(prev)) set.add(i - 1);
+  });
+  return set;
+}
+
 // 검사하지 않는 줄 : 코드 울타리 안 · 표 구분선 · 링크만 있는 줄
 function scan(file) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const hits = [];
   let inFence = false;
+  const heads = headerRows(lines);
+
+  // 3절 : 표 머리글의 물음 형태
+  for (const i of heads) {
+    const line = lines[i];
+    if (/쓰지 않|✘|✔/.test(line)) continue;
+    const cells = line.split('|').map(s => s.replace(/\*/g, '').trim()).filter(Boolean);
+    for (const cell of cells) {
+      if (cell.length > 14) continue;                 // 머리글이 아니라 긴 글
+      if (!ASK_CELL.test(cell) && !ASK_TAIL.test(cell)) continue;
+      hits.push({
+        line: i + 1, word: cell,
+        why: '표 머리글이 물음 형태', fix: '명사로 적는다 (변경 여부 · 영향 · 가능 여부 · 근거)',
+        text: line.trim(),
+      });
+    }
+  }
 
   // 2절
   lines.forEach((line, i) => {
@@ -120,6 +183,30 @@ function scan(file) {
       while ((m = re.exec(masked)) !== null) {
         hits.push({ line: i + 1, word: m[0], why, fix, text: line.trim() });
         if (!re.global) break;
+      }
+    }
+
+    // 3절 : 한자어를 고유어로 푼 것
+    for (const [re, fix] of NATIVE) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(masked)) !== null) {
+        hits.push({
+          line: i + 1, word: m[0], why: '한자어를 고유어로 품',
+          fix: fix + ' 로 적는다', text: line.trim(),
+        });
+      }
+    }
+    // 한 글자 단어는 홀로 쓰였을 때만 잡는다
+    for (const [re, word, fix] of NATIVE_WORD) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(masked)) !== null) {
+        hits.push({
+          line: i + 1, word, why: '한자어를 고유어로 품',
+          fix: fix + ' 로 적는다', text: line.trim(),
+        });
+        re.lastIndex = m.index + 1;      // 이웃한 것도 잡는다
       }
     }
   });
