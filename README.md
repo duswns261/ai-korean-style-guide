@@ -10,7 +10,7 @@ AI 에게 문서를 맡기면 내용은 맞는데 **읽는 순간 사람이 쓴 
 [![규칙](https://img.shields.io/badge/규칙-쓰지_않는_표현_15개_·_기호_3종-333333)](AGENTS.md)
 [![검사기](https://img.shields.io/badge/검사기-Node.js_·_의존성_없음-339933?logo=nodedotjs&logoColor=white)](tools/check_style.js)
 [![자동 실행](https://img.shields.io/badge/자동_실행-Claude_Code_Hook-D97757)](tools/hook_check_style.js)
-[![OS](https://img.shields.io/badge/Windows_·_macOS_·_Linux-같이_돎-0078D4)](#호환성)
+[![OS](https://img.shields.io/badge/Windows_·_macOS_·_Linux-0078D4)](#호환성)
 
 </div>
 
