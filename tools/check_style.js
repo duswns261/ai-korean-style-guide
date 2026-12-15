@@ -209,14 +209,17 @@ function scan(file) {
     }
 
     // 4절 : 본문의 가운뎃점 나열. 표 칸과 줄 번호는 남긴다
-    if (line.includes(String.fromCharCode(0xb7))) {
-      const DOT = new RegExp(String.fromCharCode(32, 0xb7, 32), "g");
+    if (line.includes(String.fromCharCode(0xb7)) && !/https?:[/][/]/.test(line)) {
+      const DOT = new RegExp(String.fromCharCode(32) + "?" + String.fromCharCode(0xb7) + String.fromCharCode(32) + "?", "g");
       let d;
       DOT.lastIndex = 0;
       while ((d = DOT.exec(line)) !== null) {
         const pre = line.slice(Math.max(0, d.index - 6), d.index);
         const post = line.slice(d.index + d[0].length, d.index + d[0].length + 6);
         if (/[0-9]\s*$/.test(pre) && /^\s*[0-9]/.test(post)) continue;   // 63 · 64 · 73
+        // 백틱 안에 홀로 든 기호는 그 기호를 설명하는 자리다
+        const BQC = String.fromCharCode(96);
+        if (line[d.index - 1] === BQC || line[d.index + d[0].length] === BQC) continue;
         hits.push({
           line: i + 1, word: String.fromCharCode(0xb7),
           why: '본문 나열에 가운뎃점 - 말뭉치 대비 2547배',
