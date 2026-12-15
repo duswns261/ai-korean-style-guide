@@ -3,6 +3,5 @@ node_modules/
 *.bak_*
 *.bak-*
 blog/
-측정/일일/
 측정/지적/
 측정/주간/
