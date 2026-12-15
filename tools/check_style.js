@@ -37,6 +37,9 @@ const BANNED = [
 // 기호를 줄이는 것이 목적이 아니다. 장식으로 쓰는 것만 잡는다.
 // · → ~ 「」 … 는 뜻이 분명해 그대로 쓴다. ✔ ✘ 는 예시 대조에 쓰므로 표의 값일 때만 잡는다.
 const SYMBOLS = [
+  [/[「」]/g, '낫표는 쓰지 않는다 - 말뭉치 544만 자에 10회', "작은따옴표 ' ' 로 적는다"],
+  [/[✔✓☑]/g, '체크 기호는 쓰지 않는다', 'O 로 적는다'],
+  [/[✘✗☒]/g, '가위표는 쓰지 않는다 - 말뭉치 544만 자에 0회', 'X 로 적는다'],
   [/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F0FF}\u{2700}-\u{27BF}]/gu, '이모지', '지운다'],
   [/[★※▶■□◆●▲]/g,       '장식 기호',        '표 또는 **굵게**'],
   [/[—–]/g,              '긴 줄표 · 반각 줄표', '하이픈(-)'],
@@ -202,6 +205,25 @@ function scan(file) {
       while ((m = re.exec(masked)) !== null) {
         hits.push({ line: i + 1, word: m[0], why, fix, text: line.trim() });
         if (!re.global) break;
+      }
+    }
+
+    // 4절 : 본문의 가운뎃점 나열. 표 칸과 줄 번호는 남긴다
+    if (line.includes(String.fromCharCode(0xb7))) {
+      const DOT = new RegExp(String.fromCharCode(32, 0xb7, 32), "g");
+      let d;
+      DOT.lastIndex = 0;
+      while ((d = DOT.exec(line)) !== null) {
+        const pre = line.slice(Math.max(0, d.index - 6), d.index);
+        const post = line.slice(d.index + d[0].length, d.index + d[0].length + 6);
+        if (/[0-9]\s*$/.test(pre) && /^\s*[0-9]/.test(post)) continue;   // 63 · 64 · 73
+        hits.push({
+          line: i + 1, word: String.fromCharCode(0xb7),
+          why: '본문 나열에 가운뎃점 - 말뭉치 대비 2547배',
+          fix: '쉼표로 적거나 줄을 나눈다. 표 칸과 줄 번호는 그대로 둔다',
+          text: line.trim(),
+        });
+        break;
       }
     }
 
