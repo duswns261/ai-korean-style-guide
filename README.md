@@ -48,7 +48,7 @@ AI 는 틀린 문장을 쓰지 않습니다. 대신 이런 것을 씁니다.
 
 ### 쓰지 않기로 한 단어가 실제로 쓰이는가
 
-| 쓰지 않습니다 | 데이터셋 | 씁니다 | 데이터셋 |
+| 금지어 | 실사용 | 대체어 | 실사용 |
 |---|---|---|---|
 | 까닭 | 2회 | 이유 | 807회 |
 | 몫 | 1회 | 역할 | 705회 |
@@ -276,7 +276,7 @@ node tools/install.js
 `~/.claude/settings.json` 의 `PostToolUse` hook 에 이 저장소의 경로를 적습니다.
 고치기 전에 복사본을 두고, 다른 설정은 건드리지 않습니다.
 
-| 명령 | 하는 일 |
+| 명령 | 기능 |
 |---|---|
 | `node tools/install.js` | 등록. 이미 등록돼 있으면 경로만 맞춥니다 |
 | `node tools/install.js --check` | 현재 등록 상태 확인 |
@@ -330,7 +330,7 @@ Windows 에서는 경로만 `"D:/path/to/ai-korean-style-guide/tools/hook_check_
 
 ### 호환성
 
-| 자리 | 어떻게 |
+| 자리 | 방법 |
 |---|---|
 | 경로 | `__dirname` 과 `path.join` 으로 구합니다. 하드코딩이 없습니다 |
 | node 실행 | `process.execPath` 를 씁니다. `node` 가 PATH 에 없어도 됩니다 |

@@ -116,6 +116,8 @@ const SEPARATOR = /^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|/;
 // 칸 하나가 물음 형태인지 본다
 const ASK_CELL = /^(무엇|어디|누가|언제|왜)/;
 const ASK_TAIL = /(나|까|는지|을지|은가|는가)$/;
+// 머리글의 서술형 종결. 머리글은 명사다
+const SAY_TAIL = /([가-힣]ㅂ니다|습니다|합니다|입니다|니다|한다|된다|이다|어떻게|하는 일)$/;
 
 // ── 3절 : 표의 줄은 혼자 읽혀야 한다 ──────────────────
 // 앞 줄을 읽어야 뜻이 통하는 말을 표 칸에 쓰지 않는다.
@@ -150,14 +152,17 @@ function scan(file) {
   // 3절 : 표 머리글의 물음 형태
   for (const i of heads) {
     const line = lines[i];
-    if (/쓰지 않|✘|✔/.test(line)) continue;
+    // 머리글 자체는 건너뛰지 않는다. 금지어 예시는 칸 단위로 가린다
     const cells = line.split('|').map(s => s.replace(/\*/g, '').trim()).filter(Boolean);
     for (const cell of cells) {
       if (cell.length > 14) continue;                 // 머리글이 아니라 긴 글
-      if (!ASK_CELL.test(cell) && !ASK_TAIL.test(cell)) continue;
+      const ask = ASK_CELL.test(cell) || ASK_TAIL.test(cell);
+      const say = SAY_TAIL.test(cell);
+      if (!ask && !say) continue;
       hits.push({
         line: i + 1, word: cell,
-        why: '표 머리글이 물음 형태', fix: '명사로 적는다 (변경 여부 · 영향 · 가능 여부 · 근거)',
+        why: ask ? '표 머리글이 물음 형태' : '표 머리글이 서술형',
+        fix: '명사로 적는다 (금지어 · 대체어 · 변경 여부 · 근거)',
         text: line.trim(),
       });
     }
